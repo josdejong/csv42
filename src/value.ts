@@ -35,6 +35,9 @@ export function parseValue(value: string, quoted: boolean): unknown {
     // a number can start with one of the following characters: 01234567890.-
     // the range above contains these characters, but also the forward slash /.
     // That is not a problem though: parsing as number will fail
+    // Number also accepts hexadecimal, binary and octal literals.
+    if (/^0[xbo]/i.test(value)) return value
+
     const number = Number(value)
     return !isNaN(number) ? number : value
   }

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { csv2json } from './csv2json'
+import { json2csv } from './json2csv'
 
 describe('csv2json', () => {
   test('should convert all data types', () => {
@@ -47,6 +48,22 @@ describe('csv2json', () => {
 
   test('should convert a list with a number in the name', () => {
     expect(csv2json('1a\r\nhello\r\n')).toEqual([{ '1a': 'hello' }])
+  })
+
+  test('should round-trip object keys that look like array indices', () => {
+    const rows = [{ a: { '01': 'x', label: 'ok' }, users: { '5000000000': 'Alice' } }]
+    expect(csv2json(json2csv(rows))).toEqual(rows)
+  })
+
+  test('should flatten null-prototype records and nested objects', () => {
+    const nested = Object.assign(Object.create(null), { c: 2 })
+    const record = Object.assign(Object.create(null), { a: 2, b: { c: 3 } })
+    expect(json2csv([{ a: 1, b: nested }, record])).toEqual('a,b.c\r\n1,2\r\n2,3\r\n')
+  })
+
+  test('should preserve hexadecimal, binary and octal strings', () => {
+    const rows = [{ hex: '0xdeadbeefdeadbeefdeadbeef', bin: '0b101', oct: '0O17' }]
+    expect(csv2json(json2csv(rows))).toEqual(rows)
   })
 
   test('should parse numbers and strings', () => {

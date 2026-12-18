@@ -15,6 +15,14 @@ describe('path', () => {
     expect(stringifyPath(['prop with "'])).toEqual('prop with "')
   })
 
+  test('should distinguish digit-only keys from array indices', () => {
+    expect(stringifyPath(['a', '01'])).toEqual('a["01"]')
+    for (const key of ['0', '01', ' 12 ', '5000000000']) {
+      const path = [key, 'items', 0, key]
+      expect(parsePath(stringifyPath(path))).toEqual(path)
+    }
+  })
+
   test('parsePath', () => {
     expect(parsePath('')).toEqual([])
     expect(parsePath('[""]')).toEqual([''])

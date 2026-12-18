@@ -3,8 +3,10 @@ import { parsePath, stringifyPath } from './path.js'
 import { CsvField, FlattenCallback, JsonField, NestedObject, Path, ValueGetter } from './types.js'
 
 export function collectFields<T>(records: T[], flatten: FlattenCallback): CsvField<T>[] {
+  // Keep bare column numbers when flattening a table of arrays.
+  const arrayRows = records.every(Array.isArray)
   return collectNestedPaths(records, flatten).map((path) => ({
-    name: stringifyPath(path),
+    name: arrayRows && path.length === 1 ? String(path[0]) : stringifyPath(path),
     getValue: createGetValue(path)
   }))
 }
