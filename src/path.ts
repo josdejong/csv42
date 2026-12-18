@@ -1,5 +1,8 @@
 import { Path } from './types.js'
 
+// Match a string with only digits and optional spacing at the start and the end
+const digitsRegex = /^ *\d+ *$/
+
 /**
  * Stringify an array with a path in a JSON path like 'items[3].name'
  * Note that we allow all characters in a property name, like 'item with spaces[3].name'
@@ -13,7 +16,7 @@ export function stringifyPath(path: Path): string {
     .map((p, index) => {
       return typeof p === 'number'
         ? '[' + p + ']'
-        : /[.\[\]]/.test(p) || p === '' // match any character . or [ or ] and handle an empty string
+        : /[.\[\]]/.test(p) || p === '' || digitsRegex.test(p)
           ? '["' + escapeQuotes(p) + '"]'
           : (index > 0 ? '.' : '') + p
     })
@@ -68,9 +71,6 @@ export function parsePath(pathStr: string): Path {
         i++
       }
     }
-
-    // match a string with only digits and optional spacing at the start and the end
-    const digitsRegex = /^ *\d+ *$/
 
     return !unescape && digitsRegex.test(prop) ? parseInt(prop) : prop
   }

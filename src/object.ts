@@ -38,7 +38,9 @@ export function setIn(object: NestedObject, path: Path, value: unknown): NestedO
 }
 
 export function isObject(value: unknown): boolean {
-  return typeof value === 'object' && value !== null && value.constructor === Object // do not match on classes or Array
+  if (typeof value !== 'object' || value === null) return false
+  const prototype = Object.getPrototypeOf(value)
+  return prototype === Object.prototype || prototype === null
 }
 
 export function isObjectOrArray(value: unknown): boolean {
